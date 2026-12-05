@@ -1,0 +1,68 @@
+name: Update formula
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag of sebdroid/sand to install, such as v1.2.3. Empty means the newest full release."
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: sebdroid/sand
+          ASSET: sand-macos-arm64
+          WANTED_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n ${WANTED_TAG} ]]; then
+            if [[ ! ${WANTED_TAG} =~ ^v[0-9][0-9A-Za-z.-]*$ ]]; then
+              echo "::error::'${WANTED_TAG}' is not a tag like v1.2.3"
+              exit 1
+            fi
+            release=$(gh api "repos/${SOURCE}/releases/tags/${WANTED_TAG}")
+          elif ! release=$(gh api "repos/${SOURCE}/releases/latest" 2>"${RUNNER_TEMP}/api.err"); then
+            if grep -q "HTTP 404" "${RUNNER_TEMP}/api.err"; then
+              echo "::notice::${SOURCE} has no full release yet"
+              exit 0
+            fi
+            cat "${RUNNER_TEMP}/api.err" >&2
+            exit 1
+          fi
+          tag=$(jq -r '.tag_name' <<<"${release}")
+          digest=$(jq -r --arg name "${ASSET}" '.assets[] | select(.name == $name) | .digest' <<<"${release}")
+          if [[ ! ${tag} =~ ^v[0-9][0-9A-Za-z.-]*$ ]]; then
+            echo "::error::unexpected tag '${tag}' on the release of ${SOURCE}"
+            exit 1
+          fi
+          if [[ ! ${digest} =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::release ${tag} of ${SOURCE} has no ${ASSET} with a sha256 digest (got '${digest}')"
+            exit 1
+          fi
+          mkdir -p Formula
+          sed \
+            -e "s|@TAG@|${tag}|g" \
+            -e "s|@VERSION@|${tag#v}|g" \
+            -e "s|@SHA256@|${digest#sha256:}|g" \
+            templates/sand.rb.in > Formula/sand.rb
+          git add Formula/sand.rb
+          if git diff --cached --quiet; then
+            echo "Formula/sand.rb already installs ${tag}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "sand ${tag#v}"
+          git push
+          echo "Formula/sand.rb now installs ${tag} with sha256 ${digest#sha256:}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,20 @@
+class Sand < Formula
+  desc "Ephemeral GitHub Actions runners in Tart virtual machines"
+  homepage "https://github.com/sebdroid/sand"
+  url "https://github.com/sebdroid/sand/releases/download/@TAG@/sand-macos-arm64"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on arch: :arm64
+  depends_on macos: :sequoia
+  depends_on "openai/tools/tart"
+
+  def install
+    bin.install "sand-macos-arm64" => "sand"
+  end
+
+  test do
+    assert_match "USAGE: sand", shell_output("#{bin}/sand --help")
+  end
+end
