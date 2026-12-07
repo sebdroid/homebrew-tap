@@ -1,0 +1,47 @@
+name: Clean install
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: clean-install-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  HOMEBREW_NO_ANALYTICS: "1"
+  HOMEBREW_NO_ENV_HINTS: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+jobs:
+  # What a person's Mac does: Homebrew as the runner image has it, and this tap never added or trusted before.
+  # The check workflow cannot show this, because its Homebrew is set up with the tap already in place.
+  install:
+    runs-on: macos-26
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [newest, exact]
+    name: ${{ matrix.release }}
+    steps:
+      - name: Install with the README's lines
+        env:
+          RELEASE: ${{ matrix.release }}
+        run: |
+          set -euo pipefail
+          brew --version
+          brew tap openai/tools
+          brew trust openai/tools
+          brew tap sebdroid/tap
+          brew trust sebdroid/tap
+          formula=sebdroid/tap/sand
+          if [[ ${RELEASE} == exact ]]
+          then
+            file=$(find "$(brew --repository sebdroid/tap)/Formula" -name 'sand@*.rb' -exec basename {} .rb \; | sort -V | tail -n 1)
+            formula="sebdroid/tap/${file}"
+          fi
+          echo "installing ${formula}"
+          brew install "${formula}"
+          "$(brew --prefix "${formula}")/bin/sand" --help >/dev/null
+          brew list --versions "${formula##*/}" tart
