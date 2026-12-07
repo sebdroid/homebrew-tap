@@ -32,7 +32,7 @@ brew install sebdroid/tap/sand@1.2.3
 
 Trusting this tap as a whole matters here: a formula named after a version makes Homebrew load `sand` too, and it refuses that from a tap where only the one formula is trusted.
 
-Homebrew keeps a version's formula out of your `PATH`, as it does for every formula named after a version, so it can sit beside `sand`. Run it by its own path, or link it:
+Homebrew puts a version's formula on your `PATH` only when no other sand is installed, so that it can sit beside `sand` or another version. Its own path always works, and you can link it yourself:
 
 ```sh
 "$(brew --prefix sebdroid/tap/sand@1.2.3)/bin/sand" --help
