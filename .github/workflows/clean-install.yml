@@ -22,39 +22,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: newest
-            trust_tap: "no"
-            formula: sebdroid/tap/sand
-          - name: exact, tap not trusted
-            trust_tap: "no"
-            formula: versioned
-          - name: exact, tap trusted
-            trust_tap: "yes"
-            formula: versioned
-    name: ${{ matrix.name }}
+        release: [newest, exact]
+    name: ${{ matrix.release }}
     steps:
-      - name: Install as the README says
+      - name: Install with the README's lines
         env:
-          FORMULA: ${{ matrix.formula }}
-          TRUST_TAP: ${{ matrix.trust_tap }}
+          RELEASE: ${{ matrix.release }}
         run: |
           set -euo pipefail
           brew --version
-          formula=${FORMULA}
-          if [[ ${formula} == versioned ]]
-          then
-            file=$(git ls-remote --heads https://github.com/sebdroid/homebrew-tap.git main >/dev/null && curl -fsSL https://api.github.com/repos/sebdroid/homebrew-tap/contents/Formula | jq -r '.[].name' | grep '^sand@' | sort -V | tail -n 1)
-            formula="sebdroid/tap/${file%.rb}"
-          fi
-          echo "installing ${formula}"
           brew tap openai/tools
           brew trust openai/tools
-          if [[ ${TRUST_TAP} == yes ]]
+          brew tap sebdroid/tap
+          brew trust sebdroid/tap
+          formula=sebdroid/tap/sand
+          if [[ ${RELEASE} == exact ]]
           then
-            brew tap sebdroid/tap
-            brew trust sebdroid/tap
+            file=$(find "$(brew --repository sebdroid/tap)/Formula" -name 'sand@*.rb' -exec basename {} .rb \; | sort -V | tail -n 1)
+            formula="sebdroid/tap/${file}"
           fi
+          echo "installing ${formula}"
           brew install "${formula}"
           "$(brew --prefix "${formula}")/bin/sand" --help >/dev/null
           brew list --versions "${formula##*/}" tart

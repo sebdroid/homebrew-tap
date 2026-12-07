@@ -13,20 +13,24 @@ On macOS 26 or later:
 ```sh
 brew tap openai/tools
 brew trust openai/tools
+brew tap sebdroid/tap
+brew trust sebdroid/tap
 brew install sebdroid/tap/sand
 ```
 
-The formula installs the `sand-macos-arm64` binary of sand's newest release as `sand`, and depends on Tart. Tart comes from its makers' tap, and its formula needs Softnet from that tap too, so the tap is trusted as a whole. Naming `sebdroid/tap/sand` in full has Homebrew trust that one formula of this tap. `brew upgrade sand` moves to a newer release.
+The formula installs the `sand-macos-arm64` binary of sand's newest release as `sand`, and depends on Tart. Homebrew loads a formula only from a tap you have trusted, so both taps are trusted as wholes: Tart's, whose formula needs Softnet from it too, and this one. `brew upgrade sand` moves to a newer release.
 
 Tart's formula is what needs macOS 26. On macOS 15, install Tart and sand by hand as sand's README says.
 
 ## One exact release
 
-Every release also gets a formula of its own, named after its version, which stays here when newer releases come:
+Every release also gets a formula of its own, named after its version, which stays here when newer releases come. Install it in place of the last line above:
 
 ```sh
 brew install sebdroid/tap/sand@1.2.3
 ```
+
+Trusting this tap as a whole matters here: a formula named after a version makes Homebrew load `sand` too, and it refuses that from a tap where only the one formula is trusted.
 
 Homebrew keeps a version's formula out of your `PATH`, as it does for every formula named after a version, so it can sit beside `sand`. Run it by its own path, or link it:
 
@@ -46,3 +50,5 @@ To pick up a release at once, run the workflow by hand from the Actions tab. Giv
 ## How the formulae are checked
 
 `.github/workflows/check.yml` runs on GitHub's macOS 26 runner for every change here. It checks the style, audits, installs and tests each formula this tap publishes, and rehearses the template with a build of sand's `main` branch, so a change to the template is tried before the next release needs it.
+
+`.github/workflows/clean-install.yml` runs the install lines above once a day and for every change, on a runner whose Homebrew has never seen this tap, for the newest release and for one exact release. The check workflow cannot show that, because its Homebrew is set up with the tap already in place.
