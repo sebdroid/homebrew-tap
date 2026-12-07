@@ -8,10 +8,18 @@ version=${2:-}
 url=${3:-}
 sha256=${4:-}
 
-[[ ${version} =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "version '${version}' must be digits and dots, such as 1.2.3" >&2; exit 1; }
-[[ ${sha256} =~ ^[0-9a-f]{64}$ ]] || { echo "'${sha256}' is not a sha256" >&2; exit 1; }
-[[ ${url} == https://* || ${url} == file:///* ]] || { echo "'${url}' must start with https:// or file:///" >&2; exit 1; }
-[[ ${url} != *[[:space:]\|\"\\]* ]] || { echo "'${url}' has a character a formula's url cannot take" >&2; exit 1; }
+[[ ${version} =~ ^[0-9]+(\.[0-9]+)*$ ]] || {
+  echo "version '${version}' must be digits and dots, such as 1.2.3" >&2; exit 1
+}
+[[ ${sha256} =~ ^[0-9a-f]{64}$ ]] || {
+  echo "'${sha256}' is not a sha256" >&2; exit 1
+}
+[[ ${url} == https://* || ${url} == file:///* ]] || {
+  echo "'${url}' must start with https:// or file:///" >&2; exit 1
+}
+[[ ${url} != *[[:space:]\|\"\\]* ]] || {
+  echo "'${url}' has a character a formula's url cannot take" >&2; exit 1
+}
 
 case ${kind} in
   main)
@@ -42,5 +50,5 @@ awk -v conflicts="${conflicts}" '
   -e "s|@URL@|${url}|" \
   -e "s|@VERSION@|${version}|" \
   -e "s|@SHA256@|${sha256}|" \
-  > "${root}/${file}"
+  >"${root}/${file}"
 echo "${file}"
