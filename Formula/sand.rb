@@ -1,8 +1,8 @@
 class Sand < Formula
   desc "Ephemeral GitHub Actions runners in Tart virtual machines"
   homepage "https://github.com/sebdroid/sand"
-  url "https://github.com/sebdroid/sand/releases/download/v0.1.1/sand-macos-arm64"
-  sha256 "bc3d74baa17139bd46af4ab529e03e8ecd48ffa7d67a2747f595db0e9fc25439"
+  url "https://github.com/sebdroid/sand/releases/download/v0.1.2/sand-macos-arm64"
+  sha256 "4891bf8c5c45da72ab44c2c2010057caa269ada4a7ffadcb8443a786070a33f6"
   license "MIT"
 
   depends_on arch: :arm64
