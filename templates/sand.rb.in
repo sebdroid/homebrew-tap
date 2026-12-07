@@ -2,7 +2,7 @@ class @CLASS@ < Formula
   desc "Ephemeral GitHub Actions runners in Tart virtual machines"
   homepage "https://github.com/sebdroid/sand"
   url "@URL@"
-  version "@VERSION@"
+@VERSION_LINE@
   sha256 "@SHA256@"
   license "MIT"
 @KEG_ONLY@

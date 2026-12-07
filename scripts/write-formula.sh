@@ -39,15 +39,21 @@ case ${kind} in
     ;;
 esac
 
+# Homebrew reads the version from a release's URL itself, and its audit refuses a version line that only repeats it.
+version_line="  version \"${version}\""
+if [[ ${version} == *.* && ${url} == https://github.com/*/releases/download/v"${version}"/* ]]; then
+  version_line=
+fi
+
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "${root}/Formula"
-awk -v keg_only="${keg_only}" '
+awk -v keg_only="${keg_only}" -v version_line="${version_line}" '
+  $0 == "@VERSION_LINE@" { if (version_line != "") print version_line; next }
   $0 == "@KEG_ONLY@" { if (keg_only != "") { print ""; print keg_only } print ""; next }
   { print }
 ' "${root}/templates/sand.rb.in" | sed \
   -e "s|@CLASS@|${class}|" \
   -e "s|@URL@|${url}|" \
-  -e "s|@VERSION@|${version}|" \
   -e "s|@SHA256@|${sha256}|" \
   >"${root}/${file}"
 echo "${file}"
