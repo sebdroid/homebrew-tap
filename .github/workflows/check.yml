@@ -1,0 +1,111 @@
+name: Check formulae
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  HOMEBREW_NO_ANALYTICS: "1"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_ENV_HINTS: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+jobs:
+  # The template is rehearsed with a build of sand's main branch, made as a release is made, so a change here is
+  # tried before the next release needs it.
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - id: source
+        run: echo "sha=$(git ls-remote https://github.com/sebdroid/sand.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: sand-release-${{ steps.source.outputs.sha }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sebdroid/sand
+          ref: ${{ steps.source.outputs.sha }}
+          path: source
+          persist-credentials: false
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          (cd source && swift build -c release)
+          mkdir -p dist
+          cp source/.build/release/sand dist/sand-macos-arm64
+      - run: shasum -a 256 dist/sand-macos-arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sand-macos-arm64
+          path: dist/
+          if-no-files-found: error
+  style:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Set up Homebrew with this tap
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+        with:
+          token: ${{ github.token }}
+      - run: brew style sebdroid/tap
+  formulae:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Set up Homebrew with this tap
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+        with:
+          token: ${{ github.token }}
+      # sand needs Tart, whose formula needs softnet from the same tap, so the tap is trusted as the README says.
+      # Homebrew does not fetch a trusted tap on its own for a dependency, so the tap is added first.
+      - name: Trust Tart's tap
+        run: |
+          set -euo pipefail
+          brew tap openai/tools
+          brew trust openai/tools
+      - name: The formulae this tap publishes
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tap=$(brew --repository sebdroid/tap)
+          for file in "${tap}"/Formula/*.rb; do
+            name=$(basename "${file}" .rb)
+            echo "::group::${name}"
+            brew audit --strict "sebdroid/tap/${name}"
+            brew install "sebdroid/tap/${name}"
+            brew test "sebdroid/tap/${name}"
+            brew uninstall "sebdroid/tap/${name}"
+            echo "::endgroup::"
+          done
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sand-macos-arm64
+          path: ${{ runner.temp }}/rehearsal
+      - name: Rehearse the template with a build of sand's main branch
+        env:
+          ASSET: ${{ runner.temp }}/rehearsal/sand-macos-arm64
+        run: |
+          set -euo pipefail
+          tap=$(brew --repository sebdroid/tap)
+          sha=$(shasum -a 256 "${ASSET}" | cut -c1-64)
+          "${tap}/scripts/write-formula.sh" main 0.0.0 "file://${ASSET}" "${sha}"
+          "${tap}/scripts/write-formula.sh" versioned 0.0.0 "file://${ASSET}" "${sha}"
+          brew style sebdroid/tap
+          brew install sebdroid/tap/sand
+          brew test sebdroid/tap/sand
+          "$(brew --prefix)/bin/sand" --help > /dev/null
+          brew uninstall sebdroid/tap/sand
+          brew install sebdroid/tap/sand@0.0.0
+          brew test sebdroid/tap/sand@0.0.0
+          "$(brew --prefix sebdroid/tap/sand@0.0.0)/bin/sand" --help > /dev/null
+          brew list --versions tart sand@0.0.0
