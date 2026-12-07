@@ -23,7 +23,7 @@ case ${kind} in
     # Homebrew names the class of name@1.2.3 NameAT123.
     class="SandAT${version//./}"
     file="Formula/sand@${version}.rb"
-    conflicts='  conflicts_with "sebdroid/tap/sand", because: "both install a `sand` binary"'
+    conflicts='  conflicts_with "sebdroid/tap/sand", because: "both install the sand command"'
     ;;
   *)
     echo "the first argument must be main or versioned" >&2
