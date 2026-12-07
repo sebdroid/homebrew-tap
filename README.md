@@ -8,7 +8,7 @@ Homebrew formulae for sebdroid's tools.
 
 ## Install sand
 
-sand has no release yet, so there is no formula to install yet. `Formula/sand.rb` appears here with sand's first full release, and then this installs it:
+sand has no release yet, so there is no formula to install yet. `Formula/sand.rb` appears here with sand's first release, and then this installs it:
 
 ```sh
 brew install openai/tools/tart sebdroid/tap/sand
@@ -16,8 +16,22 @@ brew install openai/tools/tart sebdroid/tap/sand
 
 The formula installs the `sand-macos-arm64` binary of sand's newest release as `sand`, and depends on Tart. Naming both formulae in full has Homebrew trust only those two, not the whole of either tap. `brew upgrade sand` moves to a newer release.
 
-## How the sand formula is kept current
+## One exact release
 
-`.github/workflows/update-formula.yml` reads sand's newest full release from GitHub's API once a day. It writes `Formula/sand.rb` from `templates/sand.rb.in`, with the release's tag and the SHA-256 digest that GitHub keeps for the asset, and commits only when the formula changed. It uses this repository's own token and reads sand's releases as any public reader can.
+Every release also gets a formula of its own, named after its version, which stays here when newer releases come:
 
-To pick up a release at once, or to point the formula at a pre-release, run the workflow by hand from the Actions tab and give it the tag. GitHub turns off a public repository's schedule after 60 days with no activity in it, so after a quiet spell turn the workflow back on from the same tab, or run it by hand.
+```sh
+brew install openai/tools/tart sebdroid/tap/sand@1.2.3
+```
+
+It installs the same `sand` command, so it cannot be installed beside `sand` or another version. To keep a Mac on what it has, pin it: `brew pin sand@1.2.3`.
+
+## How the formulae are kept current
+
+`.github/workflows/update-formula.yml` reads sand's newest full release from GitHub's API once a day. `scripts/write-formula.sh` writes `Formula/sand.rb` and the version's own formula from `templates/sand.rb.in`, with the release's tag and the SHA-256 digest that GitHub keeps for the asset, and the workflow commits only when a formula changed. It uses this repository's own token and reads sand's releases as any public reader can.
+
+To pick up a release at once, run the workflow by hand from the Actions tab. Given a tag, it writes that release's own formula, which is how an older release gets one. GitHub turns off a public repository's schedule after 60 days with no activity in it, so after a quiet spell turn the workflow back on from the same tab, or run it by hand.
+
+## How the formulae are checked
+
+`.github/workflows/check.yml` runs on GitHub's macOS 15 and macOS 26 runners for every change here. It checks the style, audits, installs and tests each formula this tap publishes, and rehearses the template with a build of sand's `main` branch, so a change to the template is tried before the next release needs it.
