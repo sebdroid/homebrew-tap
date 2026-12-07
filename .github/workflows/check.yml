@@ -67,8 +67,12 @@ jobs:
         with:
           token: ${{ github.token }}
       # sand needs Tart, whose formula needs softnet from the same tap, so the tap is trusted as the README says.
+      # Homebrew does not fetch a trusted tap on its own for a dependency, so the tap is added first.
       - name: Trust Tart's tap
-        run: brew trust openai/tools
+        run: |
+          set -euo pipefail
+          brew tap openai/tools
+          brew trust openai/tools
       - name: The formulae this tap publishes
         run: |
           set -euo pipefail
