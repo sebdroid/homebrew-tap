@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 env:
   HOMEBREW_NO_ANALYTICS: "1"
@@ -19,6 +19,7 @@ jobs:
   # The template is rehearsed with a build of sand's main branch, made as a release is made, so a change here is
   # tried before the next release needs it.
   build:
+    name: Build sand's main for the rehearsal
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -39,7 +40,7 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          (cd source && swift build -c release)
+          (cd source && swift build -c release --force-resolved-versions)
           mkdir -p dist
           cp source/.build/release/sand dist/sand-macos-arm64
       - run: shasum -a 256 dist/sand-macos-arm64
@@ -49,21 +50,23 @@ jobs:
           path: dist/
           if-no-files-found: error
   style:
+    name: Check the style
     runs-on: macos-26
     timeout-minutes: 15
     steps:
       - name: Set up Homebrew with this tap
-        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+        uses: Homebrew/actions/setup-homebrew@2026.11.30.1
         with:
           token: ${{ github.token }}
       - run: brew style sebdroid/tap
   formulae:
+    name: Audit, install and test the formulae
     needs: build
     runs-on: macos-26
     timeout-minutes: 40
     steps:
       - name: Set up Homebrew with this tap
-        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+        uses: Homebrew/actions/setup-homebrew@2026.11.30.1
         with:
           token: ${{ github.token }}
       # sand needs Tart, whose formula needs softnet from the same tap, so the tap is trusted as the README says.
