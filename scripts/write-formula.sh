@@ -25,13 +25,13 @@ case ${kind} in
   main)
     class=Sand
     file=Formula/sand.rb
-    conflicts=
+    keg_only=
     ;;
   versioned)
     # Homebrew names the class of name@1.2.3 NameAT123.
     class="SandAT${version//./}"
     file="Formula/sand@${version}.rb"
-    conflicts='  conflicts_with "sebdroid/tap/sand", because: "both install the sand command"'
+    keg_only='  keg_only :versioned_formula'
     ;;
   *)
     echo "the first argument must be main or versioned" >&2
@@ -41,9 +41,8 @@ esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "${root}/Formula"
-# A version's formula links the same command as the newest one, so it says the two cannot be installed together.
-awk -v conflicts="${conflicts}" '
-  $0 == "@CONFLICTS@" { if (conflicts != "") { print ""; print conflicts } print ""; next }
+awk -v keg_only="${keg_only}" '
+  $0 == "@KEG_ONLY@" { if (keg_only != "") { print ""; print keg_only } print ""; next }
   { print }
 ' "${root}/templates/sand.rb.in" | sed \
   -e "s|@CLASS@|${class}|" \

@@ -24,7 +24,14 @@ Every release also gets a formula of its own, named after its version, which sta
 brew install openai/tools/tart sebdroid/tap/sand@1.2.3
 ```
 
-It installs the same `sand` command, so it cannot be installed beside `sand` or another version. To keep a Mac on what it has, pin it: `brew pin sand@1.2.3`.
+Homebrew keeps a version's formula out of your `PATH`, as it does for every formula named after a version, so it can sit beside `sand`. Run it by its own path, or link it:
+
+```sh
+"$(brew --prefix sebdroid/tap/sand@1.2.3)/bin/sand" --help
+brew link --force sebdroid/tap/sand@1.2.3
+```
+
+Its version never changes, so a Mac that installed it stays on that release.
 
 ## How the formulae are kept current
 

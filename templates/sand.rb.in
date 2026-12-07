@@ -5,11 +5,11 @@ class @CLASS@ < Formula
   version "@VERSION@"
   sha256 "@SHA256@"
   license "MIT"
-
+@KEG_ONLY@
   depends_on arch: :arm64
   depends_on macos: :sequoia
   depends_on "openai/tools/tart"
-@CONFLICTS@
+
   def install
     bin.install "sand-macos-arm64" => "sand"
   end

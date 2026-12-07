@@ -94,5 +94,5 @@ jobs:
           brew uninstall sebdroid/tap/sand
           brew install sebdroid/tap/sand@0.0.0
           brew test sebdroid/tap/sand@0.0.0
-          "$(brew --prefix)/bin/sand" --help > /dev/null
+          "$(brew --prefix sebdroid/tap/sand@0.0.0)/bin/sand" --help > /dev/null
           brew list --versions tart sand@0.0.0
