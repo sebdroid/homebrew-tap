@@ -20,7 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - env:
+      - name: Write the formulae for the release
+        env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: sebdroid/sand
           ASSET: sand-macos-arm64
@@ -57,6 +58,16 @@ jobs:
             exit 1
           fi
           url="https://github.com/${SOURCE}/releases/download/${tag}/${ASSET}"
+          committed="Formula/sand@${tag#v}.rb"
+          if [[ -f ${committed} ]]; then
+            if ! grep -qxF "  sha256 \"${digest#sha256:}\"" "${committed}"; then
+              echo "::error::${committed} has another sha256 than the ${ASSET} of release ${tag} has now, so the asset was replaced; check the release before changing the formula by hand"
+              exit 1
+            fi
+          elif [[ $(jq -r '.immutable' <<<"${release}") != true ]]; then
+            echo "::error::release ${tag} of ${SOURCE} is not immutable, so its ${ASSET} could still be replaced; turn on release immutability in ${SOURCE} and release the next version"
+            exit 1
+          fi
           scripts/write-formula.sh versioned "${tag#v}" "${url}" "${digest#sha256:}"
           if [[ ${tag} == "${newest}" ]]; then
             scripts/write-formula.sh main "${tag#v}" "${url}" "${digest#sha256:}"

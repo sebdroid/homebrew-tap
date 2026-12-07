@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: clean-install-${{ github.ref }}
+  group: clean-install-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 env:
   HOMEBREW_NO_ANALYTICS: "1"
@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         release: [newest, exact]
-    name: ${{ matrix.release }}
+    name: Install the ${{ matrix.release }} release
     steps:
       - name: Install with the README's lines
         env:
