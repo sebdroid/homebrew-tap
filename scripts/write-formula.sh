@@ -41,7 +41,8 @@ esac
 
 # Homebrew reads the version from a release's URL itself, and its audit refuses a version line that only repeats it.
 version_line="  version \"${version}\""
-if [[ ${version} == *.* && ${url} == https://github.com/*/releases/download/v"${version}"/* ]]; then
+if [[ ${version} == *.* && ${url} == https://github.com/*/releases/download/v"${version}"/* ]]
+then
   version_line=
 fi
 
