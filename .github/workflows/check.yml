@@ -69,7 +69,7 @@ jobs:
             name=$(basename "${file}" .rb)
             echo "::group::${name}"
             brew audit --strict "sebdroid/tap/${name}"
-            brew install openai/tools/tart "sebdroid/tap/${name}"
+            brew install openai/tools/softnet openai/tools/tart "sebdroid/tap/${name}"
             brew test "sebdroid/tap/${name}"
             brew uninstall "sebdroid/tap/${name}"
             echo "::endgroup::"
@@ -88,7 +88,8 @@ jobs:
           "${tap}/scripts/write-formula.sh" main 0.0.0 "file://${ASSET}" "${sha}"
           "${tap}/scripts/write-formula.sh" versioned 0.0.0 "file://${ASSET}" "${sha}"
           brew style sebdroid/tap
-          brew install openai/tools/tart sebdroid/tap/sand
+          # Tart's formula depends on softnet in the same tap, and Homebrew trusts only the formulae named in full.
+          brew install openai/tools/softnet openai/tools/tart sebdroid/tap/sand
           brew test sebdroid/tap/sand
           "$(brew --prefix)/bin/sand" --help > /dev/null
           brew uninstall sebdroid/tap/sand
