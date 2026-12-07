@@ -49,17 +49,19 @@ jobs:
       - run: brew style sebdroid/tap
   formulae:
     needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - name: Set up Homebrew with this tap
         uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
         with:
           token: ${{ github.token }}
+      # sand needs Tart, whose formula needs softnet from the same tap, so the tap is trusted as the README says.
+      - name: Trust Tart's tap
+        run: |
+          set -euo pipefail
+          brew tap openai/tools
+          brew trust openai/tools
       - name: The formulae this tap publishes
         run: |
           set -euo pipefail
@@ -69,7 +71,7 @@ jobs:
             name=$(basename "${file}" .rb)
             echo "::group::${name}"
             brew audit --strict "sebdroid/tap/${name}"
-            brew install openai/tools/softnet openai/tools/tart "sebdroid/tap/${name}"
+            brew install "sebdroid/tap/${name}"
             brew test "sebdroid/tap/${name}"
             brew uninstall "sebdroid/tap/${name}"
             echo "::endgroup::"
@@ -88,8 +90,7 @@ jobs:
           "${tap}/scripts/write-formula.sh" main 0.0.0 "file://${ASSET}" "${sha}"
           "${tap}/scripts/write-formula.sh" versioned 0.0.0 "file://${ASSET}" "${sha}"
           brew style sebdroid/tap
-          # Tart's formula depends on softnet in the same tap, and Homebrew trusts only the formulae named in full.
-          brew install openai/tools/softnet openai/tools/tart sebdroid/tap/sand
+          brew install sebdroid/tap/sand
           brew test sebdroid/tap/sand
           "$(brew --prefix)/bin/sand" --help > /dev/null
           brew uninstall sebdroid/tap/sand

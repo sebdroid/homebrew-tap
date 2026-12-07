@@ -4,24 +4,28 @@ Homebrew formulae for sebdroid's tools.
 
 | Formula | What it is |
 | --- | --- |
-| `sand` | [sand](https://github.com/sebdroid/sand) runs ephemeral GitHub Actions runners in Tart virtual machines on an Apple silicon Mac with macOS 15 or later. |
+| `sand` | [sand](https://github.com/sebdroid/sand) runs ephemeral GitHub Actions runners in Tart virtual machines on an Apple silicon Mac. |
 
 ## Install sand
 
 sand has no release yet, so there is no formula to install yet. `Formula/sand.rb` appears here with sand's first release, and then this installs it:
 
 ```sh
-brew install openai/tools/tart sebdroid/tap/sand
+brew tap openai/tools
+brew trust openai/tools
+brew install sebdroid/tap/sand
 ```
 
-The formula installs the `sand-macos-arm64` binary of sand's newest release as `sand`, and depends on Tart. Naming both formulae in full has Homebrew trust only those two, not the whole of either tap. `brew upgrade sand` moves to a newer release.
+The formula installs the `sand-macos-arm64` binary of sand's newest release as `sand`, and depends on Tart. Tart comes from its makers' tap, and its formula needs Softnet from that tap too, so the tap is trusted as a whole. Naming `sebdroid/tap/sand` in full has Homebrew trust that one formula of this tap. `brew upgrade sand` moves to a newer release.
+
+This needs macOS 26 or later, because Tart's formula does. On macOS 15, install Tart and sand by hand as sand's README says.
 
 ## One exact release
 
 Every release also gets a formula of its own, named after its version, which stays here when newer releases come:
 
 ```sh
-brew install openai/tools/tart sebdroid/tap/sand@1.2.3
+brew install sebdroid/tap/sand@1.2.3
 ```
 
 Homebrew keeps a version's formula out of your `PATH`, as it does for every formula named after a version, so it can sit beside `sand`. Run it by its own path, or link it:
@@ -41,4 +45,4 @@ To pick up a release at once, run the workflow by hand from the Actions tab. Giv
 
 ## How the formulae are checked
 
-`.github/workflows/check.yml` runs on GitHub's macOS 15 and macOS 26 runners for every change here. It checks the style, audits, installs and tests each formula this tap publishes, and rehearses the template with a build of sand's `main` branch, so a change to the template is tried before the next release needs it.
+`.github/workflows/check.yml` runs on GitHub's macOS 26 runner for every change here. It checks the style, audits, installs and tests each formula this tap publishes, and rehearses the template with a build of sand's `main` branch, so a change to the template is tried before the next release needs it.

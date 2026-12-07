@@ -7,7 +7,7 @@ class @CLASS@ < Formula
   license "MIT"
 @KEG_ONLY@
   depends_on arch: :arm64
-  depends_on macos: :sequoia
+  depends_on macos: :tahoe
   depends_on "openai/tools/tart"
 
   def install
