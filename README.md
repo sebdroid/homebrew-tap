@@ -8,7 +8,7 @@ Homebrew formulae for sebdroid's tools.
 
 ## Install sand
 
-sand has no release yet, so there is no formula to install yet. `Formula/sand.rb` appears here with sand's first release, and then this installs it:
+On macOS 26 or later:
 
 ```sh
 brew tap openai/tools
@@ -18,7 +18,7 @@ brew install sebdroid/tap/sand
 
 The formula installs the `sand-macos-arm64` binary of sand's newest release as `sand`, and depends on Tart. Tart comes from its makers' tap, and its formula needs Softnet from that tap too, so the tap is trusted as a whole. Naming `sebdroid/tap/sand` in full has Homebrew trust that one formula of this tap. `brew upgrade sand` moves to a newer release.
 
-This needs macOS 26 or later, because Tart's formula does. On macOS 15, install Tart and sand by hand as sand's README says.
+Tart's formula is what needs macOS 26. On macOS 15, install Tart and sand by hand as sand's README says.
 
 ## One exact release
 
