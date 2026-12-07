@@ -22,17 +22,27 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: source
+        run: echo "sha=$(git ls-remote https://github.com/sebdroid/sand.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dist
+          key: sand-release-${{ steps.source.outputs.sha }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sebdroid/sand
-          ref: main
+          ref: ${{ steps.source.outputs.sha }}
+          path: source
           persist-credentials: false
-      - run: swift build -c release
-      - run: |
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
           set -euo pipefail
-          mkdir dist
-          cp .build/release/sand dist/sand-macos-arm64
-          shasum -a 256 dist/sand-macos-arm64
+          (cd source && swift build -c release)
+          mkdir -p dist
+          cp source/.build/release/sand dist/sand-macos-arm64
+      - run: shasum -a 256 dist/sand-macos-arm64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sand-macos-arm64
@@ -58,10 +68,7 @@ jobs:
           token: ${{ github.token }}
       # sand needs Tart, whose formula needs softnet from the same tap, so the tap is trusted as the README says.
       - name: Trust Tart's tap
-        run: |
-          set -euo pipefail
-          brew tap openai/tools
-          brew trust openai/tools
+        run: brew trust openai/tools
       - name: The formulae this tap publishes
         run: |
           set -euo pipefail
