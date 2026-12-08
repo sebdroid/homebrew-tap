@@ -24,7 +24,7 @@ Tart's formula is what needs macOS 26. On macOS 15, install Tart and sand by han
 
 ## One exact release
 
-Every release also gets a formula of its own, named after its version, which stays here when newer releases come. Install it in place of the last line above:
+Every release also gets a formula of its own, named after its version, which stays here when newer releases come, for as long as that release exists. Install it in place of the last line above:
 
 ```sh
 brew install sebdroid/tap/sand@1.2.3
